@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nudgepal — Mobile Prototype</title>
+  <style>
+    :root{
+      --bg:#fff9ef;
+      --primary:#FFD54A; /* warm yellow */
+      --primary-600:#f7c43a;
+      --muted:#6b6b6b;
+      --card:#ffffff;
+      --glass: rgba(255,255,255,0.7);
+      --accent:#222;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}
+    /* mobile frame */
+    .phone{
+      width:380px; /* typical mobile mock */
+      max-width:96vw;
+      height:812px;
+      max-height:96vh;
+      margin:12px auto;
+      border-radius:34px;
+      box-shadow:0 20px 40px rgba(20,20,20,0.15);
+      overflow:hidden;
+      position:relative;
+      background:linear-gradient(180deg,var(--bg),#fff);
+      border:12px solid rgba(0,0,0,0.03);
+    }
+    header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:transparent}
+    .logo{display:flex;gap:10px;align-items:center}
+    .logo .badge{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-600));display:flex;align-items:center;justify-content:center;font-weight:700;color:#222;font-size:18px;box-shadow:0 4px 10px rgba(250, 195, 60, 0.25)}
+    .title{font-weight:700;font-size:16px;color:var(--accent)}
+    .sub{font-size:11px;color:var(--muted)}
+
+    main{padding:12px;overflow:auto;height:calc(100% - 124px)}
+    .card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 6px 18px rgba(30,30,30,0.04)}
+
+    /* Quick summary */
+    .summary{display:flex;gap:10px}
+    .stat{flex:1;padding:10px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.9),var(--glass));text-align:center}
+    .stat .num{font-size:18px;font-weight:800;color:var(--accent)}
+    .stat .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+
+    /* Activity feed */
+    .feed-item{display:flex;gap:10px;align-items:flex-start}
+    .avatar{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#fff,#fff);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .feed-body{flex:1}
+    .feed-title{font-weight:700;color:var(--accent);font-size:13px}
+    .feed-sub{font-size:11px;color:var(--muted)}
+
+    /* Record button */
+    .record-wrap{display:flex;gap:8px;align-items:center;justify-content:space-between}
+    .record-btn{width:86px;height:86px;border-radius:50%;background:linear-gradient(180deg,var(--primary),var(--primary-600));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#222;box-shadow:0 8px 22px rgba(247,176,51,0.2);border:6px solid rgba(255,255,255,0.6)}
+    .small-actions{display:flex;flex-direction:column;gap:8px}
+    .small-btn{padding:8px 12px;border-radius:12px;background:var(--card);box-shadow:0 6px 14px rgba(20,20,20,0.04);font-size:12px}
+
+    /* bottom nav */
+    nav.bottom{position:absolute;left:0;right:0;bottom:0;height:60px;background:transparent;display:flex;align-items:center;justify-content:center}
+    .nav-row{width:100%;max-width:360px;background:linear-gradient(180deg,rgba(255,255,255,0.92),var(--glass));backdrop-filter:blur(6px);border-radius:999px;padding:8px 12px;display:flex;justify-content:space-between;box-shadow:0 6px 18px rgba(30,30,30,0.06)}
+    .nav-btn{flex:1;text-align:center;font-size:12px;color:var(--muted);padding:6px 10px;border-radius:10px}
+    .nav-btn.active{color:var(--accent);font-weight:700}
+
+    /* profile */
+    .profile-row{display:flex;gap:10px;align-items:center}
+    .profile-attr{font-size:12px;color:var(--muted)}
+
+    /* activity map placeholder */
+    .map{height:160px;border-radius:10px;background:repeating-linear-gradient(45deg,#fff 0 8px, #fff7df 8px 16px);display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+
+    /* assistant / nudge bubbles */
+    .nudge{display:flex;gap:8px;align-items:flex-start}
+    .nudge .bot{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#fff,#fff);display:flex;align-items:center;justify-content:center;font-weight:800}
+    .nudge .bubble{background:linear-gradient(90deg,#fff,#fff);padding:10px;border-radius:12px;box-shadow:0 6px 18px rgba(20,20,20,0.04)}
+
+    /* switches */
+    .switch{display:inline-flex;align-items:center;gap:8px}
+    .toggle{width:42px;height:24px;background:#eee;border-radius:999px;position:relative;padding:3px}
+    .toggle .knob{width:18px;height:18px;border-radius:50%;background:white;position:absolute;left:3px;top:3px;transition:all .18s}
+    .toggle.on{background:var(--primary)}
+    .toggle.on .knob{left:21px}
+
+    /* responsive touches */
+    @media (max-width:420px){.phone{width:360px;height:780px}}
+  </style>
+</head>
+<body>
+  <div class="phone" role="application" aria-label="Nudgepal mobile prototype">
+    <header>
+      <div class="logo">
+        <div class="badge">NP</div>
+        <div>
+          <div class="title">Nudgepal</div>
+          <div class="sub">Your mental-health + activity pal</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button aria-label="Connect home Nudgepal" id="connectBtn" style="background:transparent;border:0;font-weight:700;padding:8px;border-radius:10px">Connect</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Summary -->
+      <section class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-weight:800">Today</div>
+          <div style="font-size:12px;color:var(--muted)">Mon • 10:24 AM</div>
+        </div>
+        <div class="summary">
+          <div class="stat">
+            <div class="num" id="steps">0</div>
+            <div class="lbl">steps</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="cal">0</div>
+            <div class="lbl">cal</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="mood">🙂</div>
+            <div class="lbl">mood</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Record / Quick actions -->
+      <section class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div style="font-weight:800">Quick actions</div>
+          <div style="font-size:12px;color:var(--muted)">Auto-sync: <label class="switch"><span class="toggle on" id="autosync"><span class="knob"></span></span></label></div>
+        </div>
+        <div class="record-wrap">
+          <div class="record-btn" id="recordBtn">Start</div>
+          <div class="small-actions">
+            <div class="small-btn" id="logMood">Log Mood</div>
+            <div class="small-btn" id="checkIn">Check-in (Nudgepal)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Map / route -->
+      <section class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-weight:800">Recent Activity</div>
+          <div style="font-size:12px;color:var(--muted)">Route • 5.3 km</div>
+        </div>
+        <div class="map">Map preview (tap to view)</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <div class="small-btn">Segments</div>
+          <div class="small-btn">Goals</div>
+          <div class="small-btn">Share</div>
+        </div>
+      </section>
+
+      <!-- feed -->
+      <section class="card">
+        <div style="font-weight:800;margin-bottom:8px">Activity Feed</div>
+        <div class="feed-item" style="margin-bottom:10px">
+          <div class="avatar">AB</div>
+          <div class="feed-body">
+            <div class="feed-title">Anna completed a 5k run</div>
+            <div class="feed-sub">28 min • "Felt strong but anxious — Nudgepal checked in"</div>
+          </div>
+        </div>
+        <div class="feed-item">
+          <div class="avatar">You</div>
+          <div class="feed-body">
+            <div class="feed-title">You walked 2,430 steps</div>
+            <div class="feed-sub">Good job! Nudgepal suggests a 5-min breathing break.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Nudgepal assistant -->
+      <section class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-weight:800">Nudgepal (assistant)</div>
+          <div style="font-size:12px;color:var(--muted)">Home unit: <strong id="homeStatus">Disconnected</strong></div>
+        </div>
+        <div class="nudge">
+          <div class="bot">NP</div>
+          <div class="bubble">
+            <div style="font-weight:700">Hey — quick check</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:6px">You walked 2,430 steps. Mood log shows "tired". Would you like a 3-minute breathing exercise now?</div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="small-btn" id="acceptNudge">Yes</button>
+              <button class="small-btn" id="dismissNudge">Later</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- profile & analytics -->
+      <section class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-weight:800">Profile & Insights</div>
+          <div style="font-size:12px;color:var(--muted)">Weekly • progress</div>
+        </div>
+        <div class="profile-row" style="margin-bottom:10px">
+          <div style="width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-600));display:flex;align-items:center;justify-content:center;font-weight:800;color:#222">NP</div>
+          <div>
+            <div style="font-weight:700">K. User</div>
+            <div class="profile-attr">Level: Active • Goals: 10k steps/day</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="flex:1">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Steps (7d)</div>
+            <!-- simple svg sparkline -->
+            <svg viewBox="0 0 120 30" width="100%" height="40" preserveAspectRatio="none">
+              <polyline points="0,18 18,10 36,12 54,6 72,9 90,4 108,20 120,16" fill="none" stroke="#f7c43a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            </svg>
+          </div>
+          <div style="width:90px;text-align:center">
+            <div style="font-weight:800">78%</div>
+            <div style="font-size:12px;color:var(--muted)">goal</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- settings briefs -->
+      <section class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-weight:800">Settings</div>
+          <div style="font-size:12px;color:var(--muted)">Privacy • sync</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-size:13px">Phone activity monitoring</div>
+            <label class="switch"><span class="toggle" id="monitorToggle"><span class="knob"></span></span></label>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-size:13px">Share with friends</div>
+            <label class="switch"><span class="toggle on" id="shareToggle"><span class="knob"></span></span></label>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <nav class="bottom" aria-hidden="false">
+      <div class="nav-row">
+        <div class="nav-btn active" id="navHome">Home</div>
+        <div class="nav-btn" id="navActivity">Record</div>
+        <div class="nav-btn" id="navSocial">Feed</div>
+        <div class="nav-btn" id="navProfile">You</div>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    // Simple interactive prototype behavior — no backend
+    const stepsEl = document.getElementById('steps');
+    const calEl = document.getElementById('cal');
+    const moodEl = document.getElementById('mood');
+    const recordBtn = document.getElementById('recordBtn');
+    const connectBtn = document.getElementById('connectBtn');
+    const homeStatus = document.getElementById('homeStatus');
+    const autosync = document.getElementById('autosync');
+
+    let recording=false;
+    let steps = 2430;
+    let calories = 120;
+    let mood = '🙂';
+    let homeConnected=false;
+
+    function refreshUI(){
+      stepsEl.textContent = steps.toLocaleString();
+      calEl.textContent = calories;
+      moodEl.textContent = mood;
+      homeStatus.textContent = homeConnected ? 'Connected' : 'Disconnected';
+    }
+
+    // simulate step increment when recording
+    let recordInterval=null;
+    recordBtn.addEventListener('click', ()=>{
+      recording = !recording;
+      if(recording){
+        recordBtn.textContent = 'Stop';
+        recordBtn.style.transform='scale(1.04)';
+        recordInterval = setInterval(()=>{ steps += Math.floor(Math.random()*12); calories += 1; refreshUI(); }, 900);
+      } else {
+        recordBtn.textContent = 'Start';
+        recordBtn.style.transform='scale(1)';
+        clearInterval(recordInterval);
+      }
+    });
+
+    // connect to home Nudgepal (simulated)
+    connectBtn.addEventListener('click', ()=>{
+      homeConnected = !homeConnected;
+      connectBtn.textContent = homeConnected ? 'Home: On' : 'Connect';
+      refreshUI();
+      if(homeConnected){
+        // when connected, immediate prompt
+        setTimeout(()=>{ alert('Nudgepal Home: Auto-sync enabled. I will send prompts to your phone and home unit.'); }, 300);
+      }
+    });
+
+    // toggles
+    document.getElementById('monitorToggle').addEventListener('click', function(){ this.classList.toggle('on'); alert('Phone activity monitoring toggled.'); });
+    document.getElementById('shareToggle').addEventListener('click', function(){ this.classList.toggle('on'); alert('Share with friends toggled.'); });
+
+    // feed actions
+    document.getElementById('logMood').addEventListener('click', ()=>{
+      const m = prompt('How are you feeling? (e.g. tired, anxious, happy)');
+      if(m) { mood = m; refreshUI(); alert('Mood saved. Nudgepal recommends a short activity.'); }
+    });
+    document.getElementById('checkIn').addEventListener('click', ()=>{
+      alert('Nudgepal: Checking your daily summary...\nSteps: '+steps+'\nMood:'+mood+'\nRecommendation: 3-min breathing');
+    });
+
+    document.getElementById('acceptNudge').addEventListener('click', ()=>{
+      alert('Starting 3-minute breathing — follow the guided breathing on your home Nudgepal or phone.');
+    });
+    document.getElementById('dismissNudge').addEventListener('click', ()=>{ alert('Okay — I will remind you later.'); });
+
+    // nav (simple scroll simulation)
+    document.getElementById('navActivity').addEventListener('click', ()=>{ document.querySelector('main').scrollTop = 100; });
+    document.getElementById('navSocial').addEventListener('click', ()=>{ document.querySelector('main').scrollTop = 320; });
+    document.getElementById('navProfile').addEventListener('click', ()=>{ document.querySelector('main').scrollTop = 680; });
+
+    // basic autosync toggle
+    autosync.addEventListener('click', ()=>{ autosync.classList.toggle('on'); alert('Auto-sync ' + (autosync.classList.contains('on')? 'enabled':'disabled')); });
+
+    // initial
+    refreshUI();
+
+    // accessibility: keyboard support for demo
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'r') recordBtn.click();
+      if(e.key === 'c') connectBtn.click();
+    });
+  </script>
+</body>
+</html>
